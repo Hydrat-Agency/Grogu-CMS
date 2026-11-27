@@ -13,6 +13,12 @@ use Hydrat\GroguCMS\Filament\Resources\PageResource\Pages\EditPageContent;
 use Hydrat\GroguCMS\Filament\Resources\PageResource\Pages\EditPageSeo;
 use Hydrat\GroguCMS\Filament\Resources\PageResource\Pages\ListPages;
 use Hydrat\GroguCMS\Models\Page;
+use Hydrat\GroguCMS\Settings\GeneralSettings;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+use RalphJSmit\Filament\MediaLibrary\Models\MediaLibraryItem;
 use Livewire\Livewire;
 
 /**
@@ -149,6 +155,61 @@ describe('PageResource Livewire rendering', function () {
         actingAsAdmin();
 
         Livewire::test(CreatePage::class)
+            ->assertSuccessful();
+    });
+});
+
+describe('PageResource with strict models', function () {
+    beforeEach(function () {
+        config()->set('settings', require __DIR__.'/../../../../vendor/spatie/laravel-settings/config/settings.php');
+        GeneralSettings::fake([
+            'website_name' => 'Test',
+            'website_logo' => null,
+            'front_page' => null,
+            'date_format' => 'Y-m-d',
+        ], loadMissingValues: false);
+        Route::get('/{slug}', fn () => '')->where('slug', '(.*)')->name('pages.show');
+        Route::getRoutes()->refreshNameLookups();
+
+        // The test panel doesn't register icon sets used by record actions.
+        config()->set('blade-icons.fallback', 'heroicon-o-x-mark');
+
+        Model::shouldBeStrict();
+    });
+    afterEach(fn () => Model::shouldBeStrict(false));
+
+    it('renders the list page without lazy loading relations', function () {
+        $user = actingAsAdmin();
+
+        // Strict mode only throws when a model was hydrated alongside others.
+        Page::create(['title' => 'First', 'slug' => 'first', 'user_id' => $user->id, 'status' => 'draft']);
+        Page::create(['title' => 'Second', 'slug' => 'second', 'user_id' => $user->id, 'status' => 'draft']);
+
+        Livewire::test(ListPages::class)
+            ->assertSuccessful();
+    });
+
+    it('renders the list page with thumbnails without lazy loading relations', function () {
+        Storage::fake('public');
+        config()->set('media-library.disk_name', 'public');
+
+        $user = actingAsAdmin();
+
+        foreach (['first', 'second'] as $slug) {
+            $thumbnail = MediaLibraryItem::create();
+            $thumbnail->addMedia(UploadedFile::fake()->image("{$slug}.jpg"))
+                ->toMediaCollection($thumbnail->getMediaLibraryCollectionName());
+
+            Page::create([
+                'title' => ucfirst($slug),
+                'slug' => $slug,
+                'user_id' => $user->id,
+                'status' => 'draft',
+                'thumbnail_id' => $thumbnail->id,
+            ]);
+        }
+
+        Livewire::test(ListPages::class)
             ->assertSuccessful();
     });
 });

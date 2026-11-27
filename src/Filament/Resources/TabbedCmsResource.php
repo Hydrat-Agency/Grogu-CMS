@@ -116,8 +116,8 @@ abstract class TabbedCmsResource extends Resource implements HasBlueprint
             //     ->toggleable(isToggledHiddenByDefault: false),
 
             MediaColumn::make('thumbnail')
-                ->circular()
-                ->size(40),
+                ->relationship()
+                ->circular(),
         ];
     }
 
