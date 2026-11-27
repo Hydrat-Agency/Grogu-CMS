@@ -12,7 +12,7 @@ use Hydrat\GroguCMS\Tests\TestCase;
 | Feature tests that touch the database use DatabaseTestCase.
 */
 
-uses(TestCase::class)->in('Unit', 'Feature/Configuration', 'Feature/Filament/Macros');
+uses(TestCase::class)->in('Unit', 'Feature/Configuration', 'Feature/Filament/Macros', 'Feature/Livewire');
 uses(DatabaseTestCase::class)->in('Feature/Actions', 'Feature/Filament/Resources', 'Feature/Models');
 
 /*

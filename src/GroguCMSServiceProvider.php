@@ -126,11 +126,35 @@ class GroguCMSServiceProvider extends PackageServiceProvider
         return 'hydrat/grogu-cms';
     }
 
+    /**
+     * Livewire component names. Livewire 4 reads a name containing `::` as a component
+     * namespace and skips the registered components, hence the dot notation.
+     *
+     * @return array<string, class-string>
+     */
+    public static function livewireComponents(): array
+    {
+        return [
+            'grogu-cms.menu-item-tree-widget' => MenuItemTreeWidget::class,
+            'grogu-cms.welcome-user' => WelcomeUser::class,
+            'grogu-cms.contact-form' => LivewireComponents\ContactForm::class,
+        ];
+    }
+
     protected function loadLivewireComponents(): void
     {
-        Livewire::component('grogu-cms::menu-item-tree-widget', MenuItemTreeWidget::class);
-        Livewire::component('grogu-cms::welcome-user', WelcomeUser::class);
-        Livewire::component('grogu-cms::contact-form', LivewireComponents\ContactForm::class);
+        foreach (static::livewireComponents() as $name => $class) {
+            Livewire::component($name, $class);
+        }
+
+        // Backward compatibility: names used before 2.1.2 (e.g. `@livewire('grogu-cms::contact-form')`).
+        Livewire::resolveMissingComponent(function (string $name): ?string {
+            if (! str_starts_with($name, 'grogu-cms::')) {
+                return null;
+            }
+
+            return static::livewireComponents()['grogu-cms.'.substr($name, strlen('grogu-cms::'))] ?? null;
+        });
     }
 
     protected function loadBladeComponents(): void

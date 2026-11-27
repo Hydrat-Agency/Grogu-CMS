@@ -384,7 +384,7 @@ To get started, create a new form from Filament panel. You can then create your 
 
 ```php
 // Using blade / livewire
-@livewire('grogu-cms::contact-form', ['form' => $form])
+@livewire('grogu-cms.contact-form', ['form' => $form])
 ```
 
 Make sure to include our source files in your tailwind config for styling :
