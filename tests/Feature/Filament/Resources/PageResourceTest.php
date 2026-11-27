@@ -18,8 +18,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
-use RalphJSmit\Filament\MediaLibrary\Models\MediaLibraryItem;
 use Livewire\Livewire;
+use RalphJSmit\Filament\MediaLibrary\Models\MediaLibraryItem;
 
 /**
  * PageResource tests.
